@@ -1,0 +1,21 @@
+name: build
+on: [push, workflow_dispatch]
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Dependências do sistema
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libssl-dev
+      - run: npm install
+      - run: npm run tauri build -- --no-bundle
+      - uses: actions/upload-artifact@v6
+        with:
+          name: dree-linux
+          path: src-tauri/target/release/dree

@@ -1,21 +1,61 @@
-name: build
-on: [push, workflow_dispatch]
+
+name: Build Dree
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   linux:
     runs-on: ubuntu-24.04
+
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - name: Obter código
+        uses: actions/checkout@v5
+
+      - name: Instalar Node.js
+        uses: actions/setup-node@v5
         with:
           node-version: 22
-      - name: Dependências do sistema
+
+      - name: Instalar Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Instalar dependências Linux
         run: |
           sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libssl-dev
-      - run: npm install
-      - run: npm run tauri build -- --no-bundle
-      - uses: actions/upload-artifact@v6
+          sudo apt-get install -y \
+            build-essential \
+            curl \
+            wget \
+            file \
+            pkg-config \
+            libwebkit2gtk-4.1-dev \
+            libgtk-3-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            libssl-dev \
+            libxdo-dev
+
+      - name: Instalar dependências Node
+        run: npm install
+
+      - name: Compilar Dree
+        run: npx tauri build --no-bundle
+
+      - name: Verificar executável
+        run: |
+          ls -lh src-tauri/target/release/
+          test -x src-tauri/target/release/dree
+
+      - name: Disponibilizar executável
+        uses: actions/upload-artifact@v6
         with:
-          name: dree-linux
+          name: dree-linux-x86_64
           path: src-tauri/target/release/dree
+          if-no-files-found: error
+          retention-days: 30

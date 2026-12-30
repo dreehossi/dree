@@ -1,0 +1,17 @@
+{
+  "name": "dree",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "toolbar": "esbuild src/toolbar.ts --bundle --minify --format=iife --outfile=src-tauri/toolbar.js",
+    "dev": "npm run toolbar && vite",
+    "build": "npm run toolbar && vite build",
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2",
+    "esbuild": "^0.25",
+    "typescript": "^5",
+    "vite": "^6"
+  }
+}
